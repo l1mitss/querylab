@@ -89,7 +89,7 @@ function run() {
   for (const id of ["plan", "result", "graph", "badge"])
     $(id).replaceChildren();
   display(false);
-  worker = new Worker("engine.js");
+  worker = new Worker("engine.js?v=d8da6b12");
   timeout = setTimeout(
     () =>
       fail(

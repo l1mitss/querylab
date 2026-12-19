@@ -2,9 +2,9 @@
 
 Explore a fictional transit database in your browser. Write SQLite queries, inspect the real query plan and compare indexed lookups with table scans.
 
-[Open the interactive demo](https://l1mitss.github.io/querylab/) · [Amar Sultan](https://github.com/l1mitss)
+[Open the interactive demo](https://l1mitss.github.io/querylab/?v=d8da6b12) · [Amar Sultan](https://github.com/l1mitss)
 
-[![QueryLab demo preview](preview.webp)](https://l1mitss.github.io/querylab/)
+[![QueryLab demo preview](preview.webp)](https://l1mitss.github.io/querylab/?v=d8da6b12)
 
 ## Try it
 
