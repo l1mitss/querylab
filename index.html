@@ -18,66 +18,84 @@
       </div>
     </header>
     <main>
-      <div class="between">
-        <h1>Query workspace</h1>
-        <select id="examples" aria-label="Example queries">
-          <option>Route lookup</option>
-          <option>Revenue by zone</option>
-          <option>Rank busy stations</option>
-          <option>Trips by hour</option>
-        </select>
-      </div>
-      <div class="grid">
-        <aside class="stack">
-          <section class="card">
-            <div class="tag">Schema · sample data</div>
-            <h2>trips</h2>
-            <small>12,000 rows</small><code>id INTEGER</code
-            ><code>station_id INTEGER</code><code>hour INTEGER</code
-            ><code>fare REAL</code
-            ><button data-table="trips">Preview trips →</button>
-            <h2>stations</h2>
-            <small>24 rows</small><code>id INTEGER</code><code>name TEXT</code
-            ><code>zone TEXT</code
-            ><button data-table="stations">Preview stations →</button>
-          </section>
-          <section class="card">
-            <div class="tag">History</div>
-            <div id="history"></div>
-          </section>
-        </aside>
-        <div class="stack">
-          <section class="card stack">
-            <div class="between">
-              <h2>SQL editor</h2>
-              <small>Ctrl / ⌘ + Enter</small>
+      <aside class="stack">
+        <section class="card">
+          <div class="tag">Transit / main</div>
+          <h2>trips</h2>
+          <small>12,000 rows</small><code>id INTEGER</code
+          ><code>station_id INTEGER</code><code>hour INTEGER</code
+          ><code>fare REAL</code
+          ><button data-table="trips">Preview trips →</button>
+          <h2>stations</h2>
+          <small>24 rows</small><code>id INTEGER</code><code>name TEXT</code
+          ><code>zone TEXT</code
+          ><button data-table="stations">Preview stations →</button>
+        </section>
+        <section class="card">
+          <div class="tag">History</div>
+          <div id="history"></div>
+        </section>
+        <section>
+          <div class="tag">Saved queries</div>
+          <div id="saved"></div>
+        </section>
+      </aside>
+      <div class="stack">
+        <section class="card stack">
+          <div class="between tabs">
+            <h2>▤ &nbsp; Query.sql</h2>
+            <select id="examples" aria-label="Example queries">
+              <option>Route lookup</option>
+              <option>Revenue by zone</option>
+              <option>Rank busy stations</option>
+              <option>Trips by hour</option>
+            </select>
+          </div>
+          <div class="between">
+            <div class="row">
+              <input
+                id="name"
+                placeholder="Query name"
+                aria-label="Query name"
+                maxlength="40"
+              /><button id="save">Save query</button>
             </div>
+            <small>Ctrl / ⌘ + Enter</small>
+          </div>
+          <div class="editor">
+            <div aria-hidden="true" id="lines"></div>
+            <pre aria-hidden="true"></pre>
             <textarea spellcheck="false" aria-label="SQL editor"></textarea>
-            <div class="between">
-              <button id="index" aria-pressed="false">Add station index</button
-              ><button class="primary" id="run">Run query →</button>
+          </div>
+          <div class="between">
+            <button id="index" aria-pressed="false">Add station index</button
+            ><button class="primary" id="run">▶ &nbsp; Run query</button>
+          </div>
+          <div id="message" aria-live="polite">Starting SQLite…</div>
+        </section>
+        <section class="card">
+          <div class="between">
+            <h2>Query plan</h2>
+            <span class="tag" id="badge"></span>
+          </div>
+          <div id="plan"></div>
+        </section>
+        <section class="card stack">
+          <div class="between">
+            <div class="row">
+              <button id="rows" aria-pressed="true">Rows</button
+              ><button id="chart" aria-pressed="false">Chart</button>
             </div>
-            <div id="message" aria-live="polite">Starting SQLite…</div>
-          </section>
-          <section class="card">
-            <div class="between">
-              <h2>Query plan</h2>
-              <span class="tag" id="badge"></span>
-            </div>
-            <div id="plan"></div>
-          </section>
-          <section class="card stack">
-            <div class="between">
-              <div class="row">
-                <button id="rows" aria-pressed="true">Rows</button
-                ><button id="chart" aria-pressed="false">Chart</button>
-              </div>
-              <button id="csv">Export CSV</button>
-            </div>
-            <div class="scroll" id="result"></div>
-            <div id="graph" hidden></div>
-          </section>
-        </div>
+            <input
+              id="filter"
+              type="search"
+              placeholder="Filter rows…"
+              aria-label="Filter rows"
+            /><button id="csv">Export CSV</button>
+          </div>
+          <div class="scroll" id="result"></div>
+          <div id="graph" hidden></div>
+        </section>
       </div>
     </main>
     <footer>

@@ -37,13 +37,9 @@ function show({ columns, rows, plan, ms, truncated }) {
   $("badge").textContent = plan.some((x) => x.includes("INDEX"))
     ? "Index used"
     : "No explicit index";
-  const table = el("table", "");
-  data.forEach((r, i) => {
-    const tr = el("tr", "");
-    r.forEach((x) => tr.append(el(i ? "td" : "th", x ?? "NULL")));
-    table.append(tr);
-  });
-  $("result").replaceChildren(table);
+  $("filter").value = "";
+  sortColumn = -1;
+  renderRows();
   const num = columns.findIndex(
     (_, i) => i > 0 && rows.every((r) => typeof r[i] === "number"),
   );
@@ -81,6 +77,9 @@ function fail(msg) {
   $("message").className = "error";
 }
 function run() {
+  highlight();
+  data = null;
+  $("filter").disabled = true;
   clearTimeout(timeout);
   worker?.terminate();
   const sql = input.value.trim();
@@ -159,11 +158,128 @@ $("csv").onclick = () => {
     if (typeof x === "string" && /^\s*[=+@-]/.test(s)) s = "'" + s;
     return '"' + s.replaceAll('"', '""') + '"';
   };
-  const csv = data.map((r) => r.map(escape).join(",")).join("\r\n");
+  const csv = visible.map((r) => r.map(escape).join(",")).join("\r\n");
   const a = el("a", "");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
   a.download = "querylab.csv";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
+
+let visible,
+  sortColumn = -1,
+  ascending = true;
+function renderRows() {
+  if (!data) return;
+  $("filter").disabled = false;
+  const [columns, ...rows] = data,
+    term = $("filter").value.toLowerCase();
+  const filtered = rows.filter((r) =>
+    r.some((v) =>
+      String(v ?? "NULL")
+        .toLowerCase()
+        .includes(term),
+    ),
+  );
+  if (sortColumn >= 0)
+    filtered.sort((a, b) => {
+      const x = a[sortColumn],
+        y = b[sortColumn];
+      return (
+        (ascending ? 1 : -1) *
+        (typeof x === "number" && typeof y === "number"
+          ? x - y
+          : String(x).localeCompare(String(y)))
+      );
+    });
+  visible = [columns, ...filtered];
+  const table = el("table", ""),
+    head = el("tr", "");
+  columns.forEach((col, i) => {
+    const th = el("th", ""),
+      button = el(
+        "button",
+        col + (sortColumn === i ? (ascending ? " ↑" : " ↓") : " ↕"),
+      );
+    button.onclick = () => {
+      ascending = sortColumn !== i || !ascending;
+      sortColumn = i;
+      renderRows();
+    };
+    th.append(button);
+    head.append(th);
+  });
+  table.append(head);
+  for (const row of filtered) {
+    const tr = el("tr", "");
+    for (const v of row) tr.append(el("td", v ?? "NULL"));
+    table.append(tr);
+  }
+  $("result").replaceChildren(
+    filtered.length ? table : el("p", "No matching rows."),
+  );
+  $("csv").textContent = "Export CSV (" + filtered.length + ")";
+}
+$("filter").oninput = renderRows;
+const pre = document.querySelector("pre");
+input.onscroll = () => {
+  pre.scrollTop = $("lines").scrollTop = input.scrollTop;
+  pre.scrollLeft = input.scrollLeft;
+};
+function highlight() {
+  $("lines").textContent = input.value
+    .split("\n")
+    .map((_, i) => i + 1)
+    .join("\n");
+  pre.replaceChildren();
+  for (const part of input.value.split(
+    /('[^']*'|\b(?:select|from|where|order|by|as|group|with|limit|desc|asc|join|on|over|rank|sum|count|round|and|or|\d+)\b)/gi,
+  ))
+    pre.append(
+      /^[a-z]+$/i.test(part)
+        ? el("b", part)
+        : /^['0-9]/.test(part)
+          ? el("em", part)
+          : document.createTextNode(part),
+    );
+  input.onscroll();
+}
+input.oninput = highlight;
+const saved = new Map(JSON.parse(localStorage.getItem("lab.queries") || "[]"));
+function library() {
+  $("saved").replaceChildren();
+  if (!saved.size)
+    $("saved").append(el("small", "Save a query on this device."));
+  for (const [name, sql] of saved) {
+    const row = el("div", ""),
+      open = el("button", name),
+      remove = el("button", "×");
+    row.style.display = "flex";
+    remove.style.width = "32px";
+    remove.setAttribute("aria-label", "Delete " + name);
+    remove.onclick = () => {
+      saved.delete(name);
+      persist();
+    };
+    open.onclick = () => {
+      input.value = sql;
+      $("name").value = name;
+      highlight();
+      input.focus();
+    };
+    row.append(open, remove);
+    $("saved").append(row);
+  }
+}
+function persist() {
+  localStorage.setItem("lab.queries", JSON.stringify([...saved]));
+  library();
+}
+$("save").onclick = () => {
+  const name = $("name").value.trim() || "Query " + (saved.size + 1);
+  saved.set(name, input.value);
+  $("name").value = name;
+  persist();
+};
+library();
 $("reset").onclick();

@@ -6,6 +6,10 @@ Explore a fictional transit database in your browser. Write SQLite queries, insp
 
 [![QueryLab demo preview](preview.webp)](https://l1mitss.github.io/querylab/)
 
+## Try it
+
+Name a query and save it in browser storage. Selecting a saved query loads it for review. Saving under the same name replaces it. Sort any result column, filter the returned rows and export that exact view as CSV. The chart still represents the original result set. Query text stays on this device.
+
 ## A two-minute experiment
 
 Run the default station lookup and note the scan. Click **Add station index**. SQLite builds an index on `trips.station_id` and replays the same query. Compare the plan and ordered results. Try **Revenue by zone** and switch to the chart view to see a grouped join.
