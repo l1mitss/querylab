@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>QueryLab · SQLite workbench</title>
+    <meta
+      name="description"
+      content="Explore a fictional transit database in your browser. Write SQLite queries, inspect the real query plan and compare indexed lookups with table scans."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <strong class="brand">QueryLab</strong>
+      <div class="row">
+        <span class="tag">SQLite / Local</span><button id="reset">Reset</button>
+      </div>
+    </header>
+    <main>
+      <div class="between">
+        <h1>Query workspace</h1>
+        <select id="examples" aria-label="Example queries">
+          <option>Route lookup</option>
+          <option>Revenue by zone</option>
+          <option>Rank busy stations</option>
+          <option>Trips by hour</option>
+        </select>
+      </div>
+      <div class="grid">
+        <aside class="stack">
+          <section class="card">
+            <div class="tag">Schema · sample data</div>
+            <h2>trips</h2>
+            <small>12,000 rows</small><code>id INTEGER</code
+            ><code>station_id INTEGER</code><code>hour INTEGER</code
+            ><code>fare REAL</code
+            ><button data-table="trips">Preview trips →</button>
+            <h2>stations</h2>
+            <small>24 rows</small><code>id INTEGER</code><code>name TEXT</code
+            ><code>zone TEXT</code
+            ><button data-table="stations">Preview stations →</button>
+          </section>
+          <section class="card">
+            <div class="tag">History</div>
+            <div id="history"></div>
+          </section>
+        </aside>
+        <div class="stack">
+          <section class="card stack">
+            <div class="between">
+              <h2>SQL editor</h2>
+              <small>Ctrl / ⌘ + Enter</small>
+            </div>
+            <textarea spellcheck="false" aria-label="SQL editor"></textarea>
+            <div class="between">
+              <button id="index" aria-pressed="false">Add station index</button
+              ><button class="primary" id="run">Run query →</button>
+            </div>
+            <div id="message" aria-live="polite">Starting SQLite…</div>
+          </section>
+          <section class="card">
+            <div class="between">
+              <h2>Query plan</h2>
+              <span class="tag" id="badge"></span>
+            </div>
+            <div id="plan"></div>
+          </section>
+          <section class="card stack">
+            <div class="between">
+              <div class="row">
+                <button id="rows" aria-pressed="true">Rows</button
+                ><button id="chart" aria-pressed="false">Chart</button>
+              </div>
+              <button id="csv">Export CSV</button>
+            </div>
+            <div class="scroll" id="result"></div>
+            <div id="graph" hidden></div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <span>Amar Sultan / QueryLab</span
+      ><a href="https://github.com/l1mitss/querylab">View source</a>
+    </footer>
+    <script type="module" src="app.mjs"></script>
+  </body>
+</html>
